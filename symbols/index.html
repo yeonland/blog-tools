@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기호·구분선 모음 - 블로그 도구</title>
+<meta name="description" content="블로그 글에 붙여넣는 구분선, 특수문자, 이모티콘 모음">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/common.css">
+<style>.sym{max-width:860px;margin:0 auto;padding:16px 20px 60px}.sym section{margin-top:26px}.sym h2{font-size:16px;margin:0 0 10px}.sym .chip{min-width:46px;min-height:46px;border-radius:10px;font-size:17px;padding:6px 12px;white-space:pre-wrap}.sym .chip:hover{border-color:var(--accent)}</style>
+</head>
+<body>
+<header>
+  <a class="home" href="../">블로그 도구</a>
+  <h1>기호·구분선 모음</h1>
+  <span class="badge">누르면 복사</span>
+  <span class="sp"></span>
+  
+</header>
+<main class="sym">
+  <p class="hint">누르면 바로 복사돼요. 글에 붙여넣어 쓰세요.</p>
+  <section id="recent" hidden><h2>최근에 쓴 것</h2><div class="chips"></div></section>
+  <div id="all"></div>
+</main>
+<script src="../assets/common.js"></script>
+<script>
+const w = s => s.split(' ');
+const SETS = [
+  ['구분선', ['━━━━━━━━━━━━','────────────','┈┈┈┈┈┈┈┈┈┈┈┈','· · · · · · · · · ·','⋆ ⋆ ⋆','── ✦ ──','･ﾟ✧ ･ﾟ✧ ･ﾟ✧','❀ ❀ ❀','～～～～～～～～','▪ ▪ ▪','✂ - - - - - - - - - -','꒰ ꒱ ⋆ ꒰ ꒱']],
+  ['소제목 앞', w('■ □ ● ○ ◆ ◇ ▶ ▷ ▸ ◎ ★ ☆ ✔ ✓ ☑ ✦ ✧ ❖ ❝ ❞ ▎')],
+  ['번호', w('① ② ③ ④ ⑤ ⑥ ⑦ ⑧ ⑨ ⑩ ❶ ❷ ❸ ❹ ❺ ❻ ❼ ❽ ❾ ❿ 1️⃣ 2️⃣ 3️⃣')],
+  ['괄호와 따옴표', w('「」 『』 【】 〔〕 《》 〈〉 “” ‘’ ꒰꒱ ❮❯')],
+  ['화살표', w('→ ← ↑ ↓ ↔ ⇒ ➜ ➤ ↪ ↳ ➡️ ⬇️')],
+  ['가게·여행 정보', w('📍 🕐 📞 🚗 🅿️ 🚇 💰 🍽️ ☕ 🍰 🛏️ ✈️ 🗺️ 🎫 📷 🔗 📌 ⭐')],
+  ['꾸밈', w('♡ ♥ ♪ ♬ ☀ ☁ ☂ ☃ ❀ ✿ ❁ ☘ ☾ ☺ ✨ 🌿 🌸 🍀 🎀 💛')],
+  ['단위와 기호', w('℃ ㎡ ㎏ ㎝ ㎞ ㎖ ₩ ￦ $ € ¥ ％ × ÷ ± ≒ ∼ … ※ ™ ©')],
+  ['글자 이모티콘', ['(•‿•)','(◕‿◕)','(๑•̀ㅂ•́)و✧','ʕ•ᴥ•ʔ','(´• ω •`)','(｡•́︿•̀｡)','(づ｡◕‿‿◕｡)づ','( ˘ ³˘)♥','(；´д｀)','٩(◕‿◕)۶','¯\\_(ツ)_/¯','(=^･ω･^=)']]
+];
+let recent = store.get('recent', []);
+const btn = s => el('button', {className:'chip', textContent:s, async onclick(){ if (await copyText(s, `${s} 복사했어요`)){ recent = [s, ...recent.filter(r => r !== s)].slice(0, 12); store.set('recent', recent); drawRecent(); } }});
+function drawRecent(){ $('recent').hidden = !recent.length; $('recent').lastElementChild.replaceChildren(...recent.map(btn)); }
+$('all').append(...SETS.map(([name, list]) => el('section', {}, el('h2', {textContent:name}), el('div', {className:'chips'}, ...list.map(btn)))));
+drawRecent();
+</script>
+</body>
+</html>

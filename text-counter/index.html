@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>글자 수·키워드 세기 - 블로그 도구</title>
+<meta name="description" content="블로그 글의 글자 수와 키워드가 나온 횟수를 세는 도구">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/common.css">
+<style>.big{margin:0;font-size:18px}.big b{font-size:44px;line-height:1.1;font-variant-numeric:tabular-nums;margin-right:3px}
+.goal{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:12px}.goal i{display:block;height:100%;width:0;background:var(--accent)}
+.row>label{flex-basis:36px}
+dl{display:grid;grid-template-columns:1fr auto;gap:5px 12px;margin:12px 0 0}dt{color:var(--sub)}dd{margin:0;font-weight:500;font-variant-numeric:tabular-nums}</style>
+</head>
+<body>
+<header>
+  <a class="home" href="../">블로그 도구</a>
+  <h1>글자 수·키워드 세기</h1>
+  <span class="badge">이 기기 안에서만 처리돼요</span>
+  <span class="sp"></span>
+  <button class="btn primary" id="copy">글 복사</button>
+</header>
+<main class="page">
+  <section>
+    <label class="lbl" for="t">글</label>
+    <textarea id="t" rows="20" placeholder="블로그 글을 붙여넣거나 여기서 바로 써 보세요"></textarea>
+    <div class="acts"><button class="btn sm" id="sp">겹친 띄어쓰기 정리</button><button class="btn sm" id="nl">빈 줄 하나로 정리</button><button class="btn sm" id="wipe">글 비우기</button></div>
+    <p class="hint">쓰던 글은 이 브라우저에 저장돼서 창을 닫아도 남아 있어요. 여럿이 쓰는 컴퓨터라면 다 쓴 뒤 비워 주세요.</p>
+  </section>
+  <aside>
+    <div class="block"><p class="big"><b id="n1">0</b>자</p><p class="hint" style="margin:0">띄어쓰기 포함, 줄바꿈 제외</p>
+      <div class="goal"><i id="gb"></i></div>
+      <div class="row"><label for="goal">목표</label><input type="number" id="goal" min="0" step="100"><span id="gt" class="hint" style="margin:0;flex:none"></span></div>
+      <dl><dt>띄어쓰기 제외</dt><dd id="n2"></dd><dt>낱말</dt><dd id="n3"></dd><dt>문단</dt><dd id="n4"></dd><dt>읽는 시간</dt><dd id="n5"></dd></dl></div>
+    <div class="block"><h2>키워드 횟수</h2><input type="text" id="kw" aria-label="셀 키워드" placeholder="성수 카페, 디저트"><p class="hint">쉼표로 나눠 여러 개를 셀 수 있어요. ‘성수 카페’는 ‘성수카페’도 함께 세요.</p><dl id="kws"></dl></div>
+    <div class="block"><h2>자주 쓴 낱말</h2><dl id="top"></dl><p class="hint">조사를 떼고 어림해서 세요. 두 번 이상 나온 낱말만 보여요.</p></div>
+  </aside>
+</main>
+<script src="../assets/common.js"></script>
+<script>
+const t = $('t'), num = n => n.toLocaleString('ko-KR');
+t.value = store.get('draft', ''); $('goal').value = store.get('goal', 1500); $('kw').value = store.get('kw', '');
+const seg = Intl.Segmenter ? new Intl.Segmenter('ko') : null;
+const len = s => { if (!seg) return [...s].length; let n = 0; for (const _ of seg.segment(s)) n++; return n; };
+const JOSA = /(에서는|으로는|이라고|에서|으로|까지|부터|처럼|보다|에게|한테|이랑|이나|라고|은|는|이|가|을|를|에|의|도|로|와|과|랑|만)$/;
+const STOP = new Set('그리고 그래서 하지만 그런데 정말 너무 아주 조금 많이 있는 있어요 있었어요 있습니다 했어요 합니다 같아요 같은 이번 저는 제가 그냥 진짜 바로 다시 모두 하는 하고 해서 이렇게 그렇게 때문에'.split(' '));
+const pairs = (box, list, none) => box.replaceChildren(...(list.length ? list.flatMap(([k, v]) => [el('dt', {textContent:k}), el('dd', {textContent:`${num(v)}번`})]) : [el('dt', {textContent:none})]));
+function frequent(s){
+  const raw = new Map();
+  for (const w of s.match(/[\p{L}\p{N}]+/gu) || []) if (w.length > 1 && !/^\d+$/.test(w) && !STOP.has(w)) raw.set(w, (raw.get(w)||0)+1);
+  const out = new Map();
+  for (const [w, n] of raw){
+    const m = w.replace(JOSA, '');
+    // 조사를 뗀 꼴이 글 안에 따로 있거나 여러 번 나올 때만 같은 낱말로 본다 ('고양이'가 '고양'이 되지 않게)
+    const variants = [...raw.keys()].filter(k => k !== w && k.replace(JOSA, '') === m).length;
+    const key = m !== w && m.length > 1 && (raw.has(m) || variants) ? m : w;
+    out.set(key, (out.get(key)||0)+n);
+  }
+  return [...out].filter(([w, n]) => n > 1 && !STOP.has(w)).sort((a, b) => b[1]-a[1]).slice(0, 10);
+}
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function count(){
+  const s = t.value, flat = s.replace(/[\r\n]/g, ''), n = len(flat), bare = len(s.replace(/\s/g, '')), goal = Math.max(0, +$('goal').value || 0);
+  $('n1').textContent = num(n); $('n2').textContent = num(bare)+'자'; $('n3').textContent = num((s.match(/\S+/g)||[]).length)+'개';
+  $('n4').textContent = num(s.split(/\n\s*\n/).filter(p => p.trim()).length)+'개';
+  $('n5').textContent = !n ? '0분' : bare < 500 ? '1분 이내' : `약 ${Math.round(bare/500)}분`;
+  $('gb').style.width = (goal ? Math.min(100, n/goal*100) : 0)+'%';
+  $('gt').textContent = !goal ? '' : n >= goal ? '채웠어요' : `${num(goal-n)}자 남음`;
+  const kws = [...new Set($('kw').value.split(',').map(k => k.trim().replace(/\s+/g, ' ')).filter(Boolean))];
+  $('kws').hidden = !kws.length;
+  pairs($('kws'), kws.map(k => [k, (s.match(new RegExp(k.split(' ').map(esc).join('\\s*'), 'gi'))||[]).length]), '');
+  pairs($('top'), frequent(s), '아직 없어요');
+  store.set('goal', goal); store.set('kw', $('kw').value);
+}
+let wait;
+t.oninput = () => { clearTimeout(wait); wait = setTimeout(() => { store.set('draft', t.value); count(); }, 120); };
+addEventListener('pagehide', () => store.set('draft', t.value));
+$('goal').oninput = $('kw').oninput = count;
+/* 브라우저의 되돌리기(Ctrl+Z)가 그대로 되도록 입력처럼 바꾼다 */
+function replace(v, msg){
+  if (v === t.value) return toast('바꿀 곳이 없어요');
+  t.focus(); t.select(); if (!document.execCommand(v ? 'insertText' : 'delete', false, v)) t.value = v;
+  store.set('draft', t.value); count(); toast(msg);
+}
+$('sp').onclick = () => replace(t.value.replace(/[ \t\u00a0]{2,}/g, ' ').replace(/ +$/gm, ''), '띄어쓰기를 정리했어요');
+$('nl').onclick = () => replace(t.value.replace(/\n[ \t]*(\n[ \t]*)+\n/g, '\n\n'), '빈 줄을 정리했어요');
+$('wipe').onclick = () => { if (t.value && confirm('쓰던 글을 모두 지울까요?')) replace('', '글을 비웠어요'); };
+$('copy').onclick = () => t.value ? copyText(t.value, '글을 복사했어요') : toast('복사할 글이 없어요');
+count();
+</script>
+</body>
+</html>
