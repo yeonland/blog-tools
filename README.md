@@ -1,6 +1,6 @@
 # 블로그 사진 편집기
 
-🔗 **사이트:** https://yeonland.github.io/blog-photo-editor/
+🔗 **사이트:** https://yeonland.github.io/blog-tools/naver-photo-editor/
 
 블로그용 사진을 한 번에 손보는 편집기 (EXIF·GPS 자동 삭제)
 
@@ -12,4 +12,4 @@
 
 ## 함께 쓰는 도구
 
-- [여행 사진 정리함](https://yeonland.github.io/blog-photo-editor/photo-organizer/): 여행 사진을 날짜·도시별 폴더로 나누고 베스트 컷을 골라 ZIP으로 저장 ([설명](photo-organizer/README.md))
+- [여행 사진 정리함](https://yeonland.github.io/blog-tools/photo-organizer/): 여행 사진을 날짜·도시별 폴더로 나누고 베스트 컷을 골라 ZIP으로 저장 ([설명](photo-organizer/README.md))
