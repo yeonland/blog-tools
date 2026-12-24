@@ -1,6 +1,6 @@
 # 여행 사진 정리함
 
-🔗 **사이트:** https://yeonland.github.io/blog-tools/photo-organizer/
+🔗 **사이트:** https://yeonland.github.io/blog-photo-editor/photo-organizer/
 
 여행 사진을 촬영 날짜와 도시별 폴더로 나눠 ZIP으로 저장하는 도구
 
