@@ -818,7 +818,7 @@ function renderStrip(){
     const d = document.createElement('div');
     d.className = 'thumb' + (it.id===selId ? ' sel' : '') + (multi && picked.has(it.id) ? ' picked' : ''); d.tabIndex = 0; d.setAttribute('role','button'); d.setAttribute('aria-label', `${base+i}번 사진`); d.setAttribute('aria-pressed', multi ? picked.has(it.id) : it.id===selId); d.draggable = true; d.title = it.name;
     d.innerHTML = `<img src="${it.thumb}" alt=""><span class="num">${base+i}</span>${it.exif && it.exif.gps ? '<span class="gps">GPS</span>' : ''}${it.ov && Object.keys(it.ov).length ? '<span class="ov">개별</span>' : ''}${it.masks.length ? `<span class="mk">가림 ${it.masks.length}</span>` : ''}`;
-    d.onclick = () => { if (multi){ if (picked.has(it.id)){ if (picked.size>1) picked.delete(it.id); else toast('한 장은 골라 둬야 해요'); } else picked.add(it.id); } selId = it.id; refreshAll(); };
+    d.onclick = () => { if (multi){ if (picked.has(it.id)){ if (picked.size>1) picked.delete(it.id); else toast('한 장은 골라 둬야 해요'); } else picked.add(it.id); } selId = !multi || picked.has(it.id) ? it.id : picked.has(selId) ? selId : [...picked].pop(); refreshAll(); };
     d.onkeydown = e => { if (e.key==='Enter' || e.key===' '){ e.preventDefault(); d.click(); } };
     d.ondragstart = e => { e.dataTransfer.setData('text/x-idx', String(i)); e.dataTransfer.effectAllowed='move'; };
     d.ondragover = e => { if (!e.dataTransfer.types.includes('text/x-idx')) return; e.preventDefault();
