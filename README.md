@@ -12,3 +12,5 @@
 | [여행 사진 정리함](https://yeonland.github.io/blog-tools/naver-photo-organizer/) | 여행 사진을 날짜·도시별 폴더로 나누고 베스트 컷을 골라 ZIP으로 저장 | [설명](naver-photo-organizer/README.md) |
 
 `photo-organizer/`는 예전 주소로 들어온 사람을 여행 사진 정리함으로 보내는 폴더예요.
+
+어떤 오류를 어떻게 고쳤는지는 [수정 기록](수정기록.md)에 있어요.
