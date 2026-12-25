@@ -6,110 +6,146 @@
 <title>블로그 사진 편집기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Noto+Sans+KR:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#f4f1ec; --panel:#fffdf9; --ink:#23211e; --sub:#7a746b; --line:#e6e0d6;
-  --accent:#c4572e; --accent-ink:#fff; --soft:#f3e7df; --ok:#3f7d55;
-  --r:12px;
-}
+:root{color-scheme:light;
+  /* 밀착 인화지: 필름 띠 + 인화지 + 빨간 색연필 표시 */
+  --film:#26231f; --paper:#fff; --table:#e9e9e7; --ink:#201e1b; --sub:#66625c; --line:#d9d8d4;
+  --yellow:#ffcf24; --pencil:#d8231f; --field:#f4f4f2;
+  --holes:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='16'%3E%3Crect x='6' y='4' width='10' height='8' rx='2' fill='%23e9e9e7'/%3E%3C/svg%3E")}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{font-family:'Noto Sans KR',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+body{font:15px/1.5 'IBM Plex Sans KR',system-ui,-apple-system,sans-serif;background:var(--table);color:var(--ink);word-break:keep-all}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
-.app{display:grid;grid-template-rows:auto auto 1fr;height:100vh}
-header{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
-header h1{font-size:16px;margin:0;font-weight:700;letter-spacing:-.01em}
-header .badge{font-size:12px;color:var(--ok);background:#e7f1ea;border-radius:99px;padding:3px 10px;font-weight:500}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.app{display:grid;grid-template-rows:auto auto 1fr;height:100vh;height:100dvh}
+header{display:flex;align-items:center;gap:10px;padding:12px 20px;background:var(--paper)}
+header h1{font-size:19px;margin:0;font-weight:700;letter-spacing:-.03em}
+header .badge{font-size:13px;color:var(--sub)}
 header .spacer{flex:1}
-.btn{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:8px 14px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.btn:hover{border-color:#cfc6b8}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.btn.primary:hover{filter:brightness(1.06)}
-.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-main{display:grid;grid-template-columns:320px 1fr;min-height:0}
-aside{border-right:1px solid var(--line);background:var(--panel);overflow:auto;padding:6px 0 30px}
-.sec{padding:14px 18px;border-bottom:1px solid var(--line)}
-.sec h2{font-size:12px;font-weight:700;color:var(--sub);margin:0 0 10px;letter-spacing:.04em}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font-size:13px}
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:7px 15px;min-height:42px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--yellow);border-color:var(--yellow);font-weight:700}
+.btn.primary:hover{border-color:var(--ink)}
+.btn.sm{padding:4px 11px;min-height:38px;font-size:14px}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+
+.care{background:var(--paper);border-top:1px solid var(--line)}
+.care summary{display:flex;align-items:center;gap:9px;padding:8px 20px;min-height:44px;font-size:14px;font-weight:500;cursor:pointer;list-style:none}
+.care summary::-webkit-details-marker{display:none}
+.care summary::before{content:"";flex:none;width:7px;height:7px;margin:0 2px;border:solid var(--pencil);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}
+.care[open] summary::before{transform:rotate(45deg)}
+.care summary:focus-visible{outline-offset:-3px}
+.care ul{margin:0;padding:4px 20px 20px;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px 28px;font-size:14px;line-height:1.6;color:var(--sub);max-height:42vh;overflow:auto}
+.care li b{display:block;font-size:15px;color:var(--ink)}
+
+main{display:grid;grid-template-columns:340px minmax(0,1fr);min-height:0;border-top:1px solid var(--line)}
+aside{background:var(--paper);overflow:auto;padding-bottom:30px;border-right:1px solid var(--line)}
+.tabs{position:sticky;top:0;z-index:3;display:flex;background:var(--paper);border-bottom:1px solid var(--line);padding:0 8px}
+.tabs button{flex:1 0 auto;border:0;background:none;padding:0 6px;min-height:50px;font-size:15px;color:var(--sub);border-bottom:3px solid transparent}
+.tabs button:focus-visible{outline-offset:-3px}
+.tabs button[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--ink)}
+.sec{padding:18px 20px 4px}
+.sec[hidden]{display:none}
+.sec h2{font-size:15px;font-weight:700;margin:0 0 9px}
+.chips,.btns{display:flex;flex-wrap:wrap;gap:7px}
+.btns{margin-bottom:9px}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:6px;padding:4px 12px;min-height:38px;font-size:14px}
+.chip:hover{border-color:var(--ink)}
 .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.row{display:flex;align-items:center;gap:10px;margin:8px 0}
-.row label{flex:0 0 64px;color:var(--sub);font-size:13px}
-.row input[type=range]{flex:1;accent-color:var(--accent)}
-.row .val{flex:0 0 34px;text-align:right;font-variant-numeric:tabular-nums;font-size:12px;color:var(--sub);cursor:pointer}
-.row input[type=text],.row input[type=number],.row select{flex:1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:#fff}
-.row input[type=color]{width:34px;height:30px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#fff}
-.hint{font-size:12px;color:var(--sub);margin:6px 0 0}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0;min-height:40px}
+.row label{flex:0 0 66px;color:var(--sub);font-size:14px}
+.row input[type=range]{flex:1;min-width:0;height:32px;accent-color:var(--ink)}
+.row .val{flex:0 0 38px;text-align:right;font-variant-numeric:tabular-nums;font-size:14px;cursor:pointer}
+.row input[type=text],.row input[type=number],.row select{flex:1;min-width:0;min-height:42px;font-size:16px;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--field)}
+.row input[type=color]{width:46px;height:38px;border:1px solid var(--line);border-radius:6px;padding:3px;background:var(--paper)}
+.hint{font-size:13px;color:var(--sub);margin:8px 0 0}
+.seg{display:flex;background:var(--field);border-radius:6px;padding:3px}
+.seg button{flex:1;border:0;background:none;border-radius:4px;min-height:38px;color:var(--sub)}
+.seg button.on{background:var(--paper);color:var(--ink);font-weight:700;box-shadow:0 0 0 1px var(--line)}
+
 .stage-wrap{display:grid;grid-template-rows:auto 1fr auto;min-height:0;min-width:0}
-.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);background:#faf7f2;min-height:52px}
-.toolbar .info{font-size:12px;color:var(--sub);margin-left:auto;text-align:right}
-.stage{position:relative;display:flex;align-items:center;justify-content:center;padding:20px;min-height:0;overflow:hidden;
-  background-color:#ebe6de;background-image:linear-gradient(45deg,#e4ded4 25%,transparent 25%,transparent 75%,#e4ded4 75%),linear-gradient(45deg,#e4ded4 25%,transparent 25%,transparent 75%,#e4ded4 75%);background-size:22px 22px;background-position:0 0,11px 11px}
-#preview{max-width:100%;max-height:100%;box-shadow:0 6px 30px rgba(40,30,20,.18);border-radius:2px;touch-action:none;display:none}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:9px 16px;background:var(--paper);border-bottom:1px solid var(--line);min-height:56px}
+.tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tools b{margin-right:4px}
+.toolbar .info{font-size:13px;color:var(--sub);margin-left:auto;text-align:right}
+.meta{font-size:13px;color:var(--sub)}
+.meta b{color:var(--ink);font-weight:500}
+.meta .warn{color:var(--pencil);font-weight:700}
+.stage{position:relative;display:flex;align-items:center;justify-content:center;padding:22px;min-height:0;overflow:hidden;background:var(--table)}
+#preview{max-width:100%;max-height:100%;box-shadow:0 2px 0 #cfcecb,0 10px 26px rgba(30,28,24,.16);touch-action:none;display:none}
 #preview.movable{cursor:grab}
 #preview.dragging{cursor:grabbing}
-.drag-tip{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(35,33,30,.75);color:#fff;font-size:12px;padding:5px 12px;border-radius:99px;pointer-events:none;opacity:0;transition:opacity .2s}
-.drag-tip.show{opacity:1}
-.empty{border:2px dashed #cbbfae;border-radius:18px;padding:48px 40px;text-align:center;background:rgba(255,253,249,.85);max-width:460px}
-.empty.over{border-color:var(--accent);background:var(--soft)}
-.empty h3{margin:0 0 6px;font-size:18px}
-.empty p{margin:0 0 18px;color:var(--sub)}
-.strip{display:flex;gap:10px;padding:12px 16px;overflow-x:auto;border-top:1px solid var(--line);background:var(--panel);min-height:104px;align-items:center}
-.thumb{position:relative;flex:0 0 auto;width:80px;height:80px;border-radius:10px;overflow:hidden;border:2px solid transparent;background:#ddd;cursor:pointer}
-.thumb img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-.thumb.sel{border-color:var(--accent)}
-.thumb .num{position:absolute;left:4px;top:4px;background:rgba(35,33,30,.8);color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px}
-.thumb .gps{position:absolute;right:4px;bottom:4px;background:#fff;color:var(--accent);font-size:10px;font-weight:700;border-radius:5px;padding:0 4px}
-.thumb .ov{position:absolute;right:4px;top:4px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;border-radius:5px;padding:0 5px}
-.scope-sec{position:sticky;top:-6px;background:var(--panel);z-index:2}
-.seg{display:flex;background:#efe9e0;border-radius:10px;padding:3px}
-.seg button{flex:1;border:0;background:none;border-radius:8px;padding:7px 0;font-weight:500;color:var(--sub)}
-.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
-body.scope-one .per{background:var(--soft)}
-.thumb.drop-l{box-shadow:-4px 0 0 var(--accent)}
-.thumb.drop-r{box-shadow:4px 0 0 var(--accent)}
-.add-tile{flex:0 0 auto;width:80px;height:80px;border:2px dashed #cbbfae;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--sub);background:none}
-.thumb .mk{position:absolute;left:4px;bottom:4px;background:var(--ink);color:#fff;font-size:10px;font-weight:700;border-radius:5px;padding:0 5px}
-.care{background:var(--soft);border-bottom:1px solid var(--line);word-break:keep-all}
-.care summary{display:flex;align-items:center;gap:9px;padding:11px 20px;min-height:44px;font-weight:700;cursor:pointer;list-style:none}
-.care summary::-webkit-details-marker{display:none}
-.care summary::before{content:"";flex:none;width:7px;height:7px;margin:0 2px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}
-.care[open] summary::before{transform:rotate(45deg)}
-.care summary:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
-.care ul{margin:0;padding:4px 20px 18px;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px 24px;font-size:13px;line-height:1.6;max-height:42vh;overflow:auto}
-.care li b{display:block;font-size:14px}
-.btns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 body.mask #preview{cursor:crosshair}
-.mask-tip{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(35,33,30,.82);color:#fff;font-size:13px;padding:6px 14px;border-radius:14px;pointer-events:none;display:none;width:max-content;max-width:calc(100% - 24px);text-align:center;z-index:1}
+.drag-tip,.mask-tip{position:absolute;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;padding:6px 14px;border-radius:6px;pointer-events:none;width:max-content;max-width:calc(100% - 24px);text-align:center}
+.drag-tip{bottom:14px;opacity:0;transition:opacity .2s}
+.drag-tip.show{opacity:1}
+.mask-tip{top:10px;display:none;z-index:1}
 body.mask .mask-tip{display:block}
-.meta{font-size:12px;color:var(--sub)}
-.meta b{color:var(--ink);font-weight:500}
-.meta .warn{color:var(--accent);font-weight:500}
-.overlay{position:fixed;inset:0;background:rgba(35,33,30,.45);display:none;align-items:center;justify-content:center;z-index:20}
+
+/* 첫 화면: 필름 한 칸이 곧 사진 올리는 곳 */
+body:not(.has) .stage{padding:0}
+body:not(.has) .toolbar{display:none}
+body:not(.has) .stage-wrap{grid-template-rows:1fr}
+.empty{width:100%;padding:34px 16px;display:flex;justify-content:center;background:var(--holes) 0 8px/22px 16px repeat-x,var(--holes) 0 calc(100% - 8px)/22px 16px repeat-x,var(--film)}
+.empty>div{background:var(--paper);border-radius:4px;padding:clamp(38px,7vw,64px) 24px;text-align:center;width:min(480px,100%)}
+.empty::before,.empty::after{content:"";flex:0 0 480px;background:#3b3732;border-radius:4px;margin:0 14px}
+.empty.over>div{background:var(--yellow)}
+.empty h3{margin:0 0 6px;font-size:24px;line-height:1.3;letter-spacing:-.03em}
+.empty p{margin:0 0 22px;color:var(--sub)}
+.empty.over p{color:var(--ink)}
+
+/* 사진 목록: 필름 띠 */
+.strip{display:flex;gap:12px;padding:26px 16px 24px;overflow-x:auto;align-items:center;background:var(--holes) 0 4px/22px 16px repeat-x,var(--holes) 0 calc(100% - 3px)/22px 16px repeat-x,var(--film)}
+body:not(.has) .strip{display:none}
+.thumb{position:relative;flex:0 0 auto;width:84px;height:84px;cursor:pointer;background:#3b3732}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;border-radius:3px}
+.thumb.sel::after{content:"";position:absolute;inset:-9px -8px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none' fill='none' stroke='%23f0322d' stroke-width='4.5' stroke-linecap='round'%3E%3Cpath d='M58 5C28 1 5 16 4 48c-1 32 20 47 48 47 27 0 45-17 44-48C95 20 76 5 40 9'/%3E%3C/svg%3E") center/100% 100%}
+.thumb span{position:absolute;font-size:12px;line-height:1.35;font-weight:700;border-radius:3px;padding:0 5px}
+.thumb .num{left:0;top:0;background:var(--film);color:var(--yellow);border-radius:0 0 4px 0;font-size:13px}
+.thumb .gps{right:3px;bottom:3px;background:#fff;color:var(--pencil)}
+.thumb .ov{right:3px;top:3px;background:var(--yellow);color:var(--ink)}
+.thumb .mk{left:3px;bottom:3px;background:var(--ink);color:#fff}
+.thumb.drop-l{box-shadow:-5px 0 0 var(--yellow)}
+.thumb.drop-r{box-shadow:5px 0 0 var(--yellow)}
+.add-tile{flex:0 0 auto;width:84px;height:84px;border:0;background:#3b3732;border-radius:3px;font-size:30px;color:var(--yellow)}
+.add-tile:hover{background:#4a453f}
+.strip :focus-visible{outline-color:#fff}
+
+.overlay{position:fixed;inset:0;background:rgba(32,30,27,.6);display:none;align-items:center;justify-content:center;z-index:20}
 .overlay.show{display:flex}
-.overlay .box{background:var(--panel);border-radius:14px;padding:22px 26px;min-width:260px;text-align:center}
-.bar{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:12px}
-.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .15s}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.25s;z-index:30;pointer-events:none}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.overlay .box{background:var(--paper);border-radius:6px;padding:24px 26px;width:min(340px,calc(100% - 40px));text-align:center}
+.bar{height:8px;background:var(--field);margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--yellow);width:0;transition:width .15s}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:6px;font-size:14px;opacity:0;transition:opacity .2s;z-index:30;pointer-events:none;width:max-content;max-width:calc(100% - 32px)}
+.toast.show{opacity:1}
+@media (max-width:1240px){header .badge{display:none}}
 @media (max-width:820px){
-  .app{height:auto;min-height:100vh}
-  main{grid-template-columns:1fr}
-  aside{order:2;border-right:0;border-top:1px solid var(--line)}
-  .stage{min-height:56vh}
+  .app{height:auto;min-height:100dvh}
+  header{padding:10px 16px}
+  #btnAdd{display:none}
+  .care summary,.care ul{padding-left:16px;padding-right:16px}
   .care ul{max-height:none}
-  header{flex-wrap:wrap}
+  main{grid-template-columns:minmax(0,1fr);align-content:start}
+  body:not(.has) main{align-content:stretch}
+  body:not(.has) aside{display:none}
+  aside{order:2;border-right:0;overflow:visible}
+  .tabs button{min-height:54px;padding:0 3px}
+  .sec{padding-left:16px;padding-right:16px}
+  .toolbar{padding:8px 0;min-height:0}
+  .tools{flex-wrap:nowrap;overflow-x:auto;padding:3px 16px;scrollbar-width:none;width:100%}
+  .toolbar .info{margin:0;padding:0 16px;text-align:left}
+  .has .stage{height:44vh;padding:14px}
 }
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
     <h1>블로그 사진 편집기</h1>
-    <span class="badge" title="캔버스로 다시 그려서 저장하므로 EXIF·GPS·카메라 정보가 남지 않아요">메타데이터 자동 삭제</span>
+    <span class="badge" title="캔버스로 다시 그려서 저장하므로 EXIF·GPS·카메라 정보가 남지 않아요">저장할 때 위치·카메라 정보를 지워요</span>
     <span class="spacer"></span>
     <button class="btn" id="btnAdd">사진 추가</button>
     <button class="btn primary" id="btnZip" disabled>전체 저장 (ZIP)</button>
@@ -129,19 +165,26 @@ body.mask .mask-tip{display:block}
   </details>
   <main>
     <aside>
-      <div class="sec scope-sec">
-        <h2>비율·보정 적용 대상</h2>
+      <div class="tabs" id="tabs" role="group" aria-label="편집 메뉴">
+        <button data-t="crop" aria-pressed="true">자르기</button>
+        <button data-t="tone" aria-pressed="false">보정</button>
+        <button data-t="mask" aria-pressed="false">가리기</button>
+        <button data-t="deco" aria-pressed="false">글자·여백</button>
+        <button data-t="save" aria-pressed="false">저장</button>
+      </div>
+      <div class="sec scope-sec" data-p="crop tone">
+        <h2>적용할 사진</h2>
         <div class="seg" id="scopeSeg">
           <button data-s="all" class="on">모든 사진</button>
           <button data-s="one">선택한 사진만</button>
         </div>
         <p class="hint" id="scopeHint">비율과 보정이 모든 사진에 똑같이 적용돼요.</p>
       </div>
-      <div class="sec per">
+      <div class="sec per" data-p="crop">
         <h2>비율</h2>
         <div class="chips" id="ratioChips"></div>
       </div>
-      <div class="sec" id="maskSec">
+      <div class="sec" id="maskSec" data-p="mask">
         <h2>얼굴·번호판 가리기</h2>
         <div class="btns">
           <button class="btn sm" id="faceAll">모든 사진에서 얼굴 찾기</button>
@@ -155,18 +198,18 @@ body.mask .mask-tip{display:block}
         <div class="chips" id="maskChips"></div>
         <p class="hint">번호판은 ‘직접 가리기’를 켜고 사진 위를 끌어서 가려 주세요. 얼굴도 빠질 수 있으니 저장 전에 꼭 확인해 주세요.</p>
       </div>
-      <div class="sec">
+      <div class="sec" data-p="crop">
         <h2>크기 (가로 px)</h2>
         <div class="chips" id="widthChips"></div>
         <p class="hint">원본보다 크게 늘리지는 않아요.</p>
       </div>
-      <div class="sec per">
+      <div class="sec per" data-p="tone">
         <h2>보정</h2>
         <div class="chips" id="presetChips" style="margin-bottom:8px"></div>
         <div id="sliders"></div>
         <p class="hint">숫자를 누르면 0으로 돌아가요.</p>
       </div>
-      <div class="sec">
+      <div class="sec" data-p="deco">
         <h2>워터마크</h2>
         <div class="row"><label>문구</label><input type="text" id="wmText" placeholder="예: blog.naver.com/아이디"></div>
         <div class="row"><label>위치</label>
@@ -178,13 +221,13 @@ body.mask .mask-tip{display:block}
         <div class="row"><label>투명도</label><input type="range" id="wmOpacity" min="10" max="100" step="5"><span class="val" id="wmOpacityV"></span></div>
         <div class="row"><label>색</label><input type="color" id="wmColor"><span class="hint" style="margin:0">흰색이면 그림자가 같이 들어가요</span></div>
       </div>
-      <div class="sec">
+      <div class="sec" data-p="deco">
         <h2>여백 프레임</h2>
         <div class="row"><label>두께</label><input type="range" id="pad" min="0" max="10" step="0.5"><span class="val" id="padV"></span></div>
         <div class="row"><label>색</label><input type="color" id="padColor"></div>
       </div>
-      <div class="sec">
-        <h2>저장</h2>
+      <div class="sec" data-p="save">
+        <h2>파일 형식</h2>
         <div class="chips" id="fmtChips" style="margin-bottom:6px"></div>
         <div class="row"><label>화질</label><input type="range" id="quality" min="50" max="100" step="1"><span class="val" id="qualityV"></span></div>
         <div class="row"><label>시작 번호</label><input type="number" id="start" min="0" step="1"></div>
@@ -196,11 +239,11 @@ body.mask .mask-tip{display:block}
         <span class="meta">사진을 올리면 여기서 한 장씩 손볼 수 있어요.</span>
       </div>
       <div class="stage" id="stage">
-        <div class="empty" id="empty">
-          <h3>사진을 여기로 끌어다 놓으세요</h3>
-          <p>여러 장 한 번에 가능 · 붙여넣기(Ctrl+V)도 돼요<br>올린 순서대로 1, 2, 3… 번호가 붙어요</p>
+        <div class="empty" id="empty"><div>
+          <h3>블로그에 올릴 사진을 넣어 주세요</h3>
+          <p>여러 장을 한 번에 골라도 돼요.<br>올린 순서대로 1, 2, 3 번호가 붙어요.</p>
           <button class="btn primary" id="btnPick">사진 고르기</button>
-        </div>
+        </div></div>
         <canvas id="preview"></canvas>
         <div class="mask-tip">끌면 가려지고, 가린 곳을 누르면 지워져요</div>
         <div class="drag-tip" id="dragTip">사진을 끌어서 잘릴 위치를 옮겨보세요</div>
@@ -450,6 +493,7 @@ function sharpen(img, amt){
     }
   }
 }
+const loadWmFont = () => S.wmText && document.fonts ? document.fonts.load("700 20px 'Noto Sans KR'", S.wmText).catch(() => {}) : Promise.resolve();
 function watermark(x, W, H, p, s){
   const text = (s.wmText||'').trim(); if (!text) return;
   const fs = Math.max(8, Math.round(W * s.wmSize/100));
@@ -511,8 +555,8 @@ function drawMaskBoxes(it){
   x.save(); x.lineWidth = 2*u; x.beginPath(); x.rect(last.p, last.p, last.iw, last.ih); x.clip();
   const box = (m, col) => { const r = turnRect(m, it.rot); x.strokeStyle = col;
     x.strokeRect((r.x*last.sw-last.cx)*k+last.p, (r.y*last.sh-last.cy)*k+last.p, r.w*last.sw*k, r.h*last.sh*k); };
-  it.masks.forEach(m => box(m, '#fff')); x.setLineDash([6*u,4*u]); it.masks.forEach(m => box(m, '#c4572e'));
-  if (mdrag && mdrag.box){ x.setLineDash([]); box(mdrag.box, '#c4572e'); }
+  it.masks.forEach(m => box(m, '#fff')); x.setLineDash([6*u,4*u]); it.masks.forEach(m => box(m, '#d8231f'));
+  if (mdrag && mdrag.box){ x.setLineDash([]); box(mdrag.box, '#d8231f'); }
   x.restore();
 }
 function maskPoint(e, it){
@@ -632,7 +676,7 @@ function onRatioPick(){
   else items.forEach(i => { if (!(i.ov && 'ratio' in i.ov)) { i.fx=.5; i.fy=.5; } });
   renderStrip();
 }
-function refreshAll(){ syncSidebar(); syncMask(); renderStrip(); renderToolbar(); updateNameHint(); $('#btnZip').disabled = !items.length; schedule(); }
+function refreshAll(){ document.body.classList.toggle('has', items.length>0); syncSidebar(); syncMask(); renderStrip(); renderToolbar(); updateNameHint(); $('#btnZip').disabled = !items.length; schedule(); }
 function renderToolbar(){
   const it = sel(); const tb = $('#toolbar');
   ovShown = !!(it && it.ov && Object.keys(it.ov).length);
@@ -649,7 +693,7 @@ function renderToolbar(){
     meta = `원본 메타데이터: ${parts.join(' · ') || '<b>EXIF 있음</b>'} → 저장 시 모두 삭제`;
   } else meta = '저장할 때 메타데이터는 포함되지 않아요';
   tb.innerHTML = `
-    <b style="font-size:13px">${n}번</b>
+    <div class="tools"><b>${n}번</b>
     <button class="btn sm" data-a="left" ${idx===0?'disabled':''}>◀ 앞으로</button>
     <button class="btn sm" data-a="right" ${idx===items.length-1?'disabled':''}>뒤로 ▶</button>
     <button class="btn sm" data-a="rot">↻ 회전</button>
@@ -657,7 +701,7 @@ function renderToolbar(){
     <button class="btn sm" data-a="center">가운데 맞춤</button>
     ${it.ov && Object.keys(it.ov).length ? '<button class="btn sm" data-a="unov" title="이 사진의 개별 비율·보정을 지우고 전체 설정을 따르게 해요">개별 설정 해제</button>' : ''}
     <button class="btn sm" data-a="del">삭제</button>
-    <button class="btn sm primary" data-a="save">이 사진만 저장</button>
+    <button class="btn sm primary" data-a="save">이 사진만 저장</button></div>
     <div class="info"><div id="sizeInfo"></div><div class="meta">${meta}</div></div>`;
   tb.querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(b.dataset.a));
   updateInfo(it);
@@ -666,7 +710,7 @@ function act(a){
   const it = sel(); if (!it) return; const i = items.indexOf(it);
   if (a==='left' && i>0){ [items[i-1],items[i]] = [items[i],items[i-1]]; }
   if (a==='right' && i<items.length-1){ [items[i+1],items[i]] = [items[i],items[i+1]]; }
-  if (a==='mask'){ setMaskMode(!maskOn); return; }
+  if (a==='mask'){ showTab('mask'); setMaskMode(!maskOn); return; }
   if (a==='rot'){ it.rot = (it.rot+90)%360; it.fx=.5; it.fy=.5; it.thumb = makeThumb(it); }
   if (a==='center'){ it.fx=.5; it.fy=.5; it.thumb = makeThumb(it); }
   if (a==='del'){ items.splice(i,1); selId = items[Math.min(i, items.length-1)]?.id ?? null; }
@@ -741,6 +785,7 @@ function parseTiff(v, t){
 
 /* ---------- 내보내기 ---------- */
 async function exportItem(it){
+  await loadWmFont();
   const bmp = await createImageBitmap(it.file);
   const src = rotated(masked(bmp, it), it.rot);
   const r = render(src, it, eff(it), 1, 0);
@@ -844,6 +889,13 @@ chipGroup($('#fmtChips'), FORMATS, 'format', () => { $('#quality').disabled = S.
 $('#quality').disabled = S.format==='png';
 buildPresets(); buildSliders();
 chipGroup($('#maskChips'), MASKS, 'mask', () => { items.forEach(it => { if (it.masks.length) it.thumb = makeThumb(it); }); renderStrip(); });
+function showTab(t){
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t===t));
+  document.querySelectorAll('aside .sec').forEach(s => s.hidden = !s.dataset.p.split(' ').includes(t));
+  if (t!=='mask' && maskOn) setMaskMode(false);
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.t));
+showTab('crop');
 $('#maskMode').onclick = () => setMaskMode(!maskOn);
 $('#maskUndo').onclick = () => { const it = sel(); if (it && it.mhist.length){ it.masks = it.mhist.pop(); maskDone(it); } };
 $('#maskClear').onclick = () => { const it = sel(); if (it && it.masks.length){ pushMask(it); it.masks = []; maskDone(it); } };
@@ -855,6 +907,8 @@ bindInput('wmColor','wmColor',false);
 bindInput('pad','pad',true, v=>v+'%'); bindInput('padColor','padColor',false);
 bindInput('quality','quality',true);
 bindInput('start','start',true);
+$('#wmText').addEventListener('input', () => loadWmFont().then(schedule));
+loadWmFont().then(schedule);
 $('#start').addEventListener('input', () => { renderStrip(); renderToolbar(); });
 refreshAll();
 if (document.fonts) document.fonts.ready.then(schedule);
