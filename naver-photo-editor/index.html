@@ -103,8 +103,13 @@ body:not(.has) .stage-wrap{grid-template-rows:minmax(0,1fr)}
 .empty.over{outline:4px solid var(--ink);outline-offset:-4px}
 .empty svg{width:min(300px,74vw);height:auto;margin-bottom:22px}
 .empty h3{margin:0 0 6px;font-size:clamp(22px,5.6vw,28px);line-height:1.3;letter-spacing:-.03em}
-.empty p{margin:0 0 22px;color:var(--sub)}
-.empty .btn{min-height:50px;padding:8px 30px;font-size:16px}
+.empty p{margin:0 0 20px;color:var(--sub)}
+.does{list-style:none;margin:0 0 26px;padding:0;display:grid;grid-template-columns:auto auto;gap:11px 24px;text-align:left;font-size:15px}
+.does li{display:flex;align-items:center;gap:9px}
+.empty .does svg{width:21px;height:21px;margin:0;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.go{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.empty .btn{min-height:50px;padding:8px 22px;font-size:16px}
+@media (min-width:821px){.does{grid-template-columns:repeat(4,auto)}}
 
 /* 사진 목록: 얇고 밝은 필름 띠 */
 .strip{display:flex;gap:11px;padding:14px 14px;overflow-x:auto;align-items:center;background:var(--holes) 0 3px/14px 6px repeat-x,var(--holes) 0 calc(100% - 3px)/14px 6px repeat-x,#cfcecA}
@@ -119,6 +124,7 @@ body:not(.has) .stage-wrap{grid-template-rows:minmax(0,1fr)}
 .thumb.drop-l{box-shadow:-5px 0 0 var(--ink)}
 .thumb.drop-r{box-shadow:5px 0 0 var(--ink)}
 .add-tile{flex:0 0 auto;width:72px;height:72px;border:0;background:#fff;border-radius:3px;font-size:28px}
+.strip .add-tile.mine{width:auto;padding:0 14px;font-size:14px;font-weight:700;background:var(--ink);color:#fff}
 
 .overlay{position:fixed;inset:0;background:rgba(32,30,27,.6);display:none;align-items:center;justify-content:center;z-index:20}
 .overlay.show{display:flex}
@@ -263,8 +269,14 @@ body:not(.has) .stage-wrap{grid-template-rows:minmax(0,1fr)}
             <g transform="rotate(6 240 80)"><use href="#pr" x="190" y="24"/><path d="M198 32h80v68h-80z" fill="#f4d9bd"/><path d="M198 100V70l24-18 20 16 16-10 20 14v28z" fill="#c8674a"/><path d="M230 100V82h14v18z" fill="#fff"/><text x="266" y="126" font-size="17" font-weight="700" fill="#201e1b">3</text></g>
             <use href="#pr" x="102" y="14"/><path d="M110 22h80v68h-80z" fill="#d8e6c4"/><path d="M110 90V72l28-26 20 18 12-10 20 18v18z" fill="#54804c"/><circle cx="128" cy="38" r="7" fill="#fff"/><text x="110" y="117" font-size="17" font-weight="700" fill="#201e1b">2</text></svg>
           <h3>블로그에 올릴 사진을 넣어 주세요</h3>
-          <p>여러 장을 한 번에 골라도 돼요.<br>올린 순서대로 1, 2, 3 번호가 붙어요.</p>
-          <button class="btn primary" id="btnPick">사진 고르기</button>
+          <p>여러 장을 한 번에 손보고, 번호를 붙여 저장해요.</p>
+          <ul class="does">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v15h15M2 7h15v15"/></svg>자르고 크기 맞추기</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M19 5l-1.400 1.400M6.400 17.600L5 19"/></svg>밝기와 색 보정</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 12h16M12 4v16M4 4l8 8M12 12l8 8"/></svg>얼굴, 번호판 가리기</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M7 16l5-12 5 12M9 12h6"/></svg>워터마크 넣기</li>
+          </ul>
+          <div class="go"><button class="btn primary" id="btnPick">사진 고르기</button><button class="btn" id="btnDemo">예시로 해 보기</button></div>
         </div>
         <canvas id="preview"></canvas>
         <div class="mask-tip">끌면 가려지고, 가린 곳을 누르면 지워져요</div>
@@ -370,9 +382,37 @@ let items = [];   // {id,file,name,src(canvas, preview scale),fullW,fullH,rot,fx
 let selId = null;
 let uid = 0;
 
+/* ---------- 예시: 사진 없이 기능을 눌러 볼 수 있게 그림 3장을 만들어 넣음 ---------- */
+let demo = false;
+const SCENES = [
+  {masks:[{x:.425,y:.703,w:.15,h:.062}], draw(x){ // 골목과 자동차
+    bg(x,'#a9d8ee','#8f8d88',760); x.fillStyle='#f3c9a5'; x.fillRect(60,230,520,560); x.fillStyle='#e8e2d2'; x.fillRect(1040,300,500,490);
+    x.fillStyle='#5b8fa8'; [[130,310],[350,310],[130,520],[350,520],[1110,380],[1320,380]].forEach(([a,b])=>x.fillRect(a,b,140,140));
+    x.fillStyle='#c94a3d'; blob(x,470,560,660,330,60); blob(x,580,400,440,240,70); x.fillStyle='#d7edf5'; blob(x,620,440,360,150,34);
+    x.fillStyle='#fff1b8'; blob(x,510,640,110,70,30); blob(x,980,640,110,70,30); x.fillStyle='#26231f'; blob(x,520,870,120,80,20); blob(x,960,870,120,80,20);
+    x.fillStyle='#fff'; blob(x,690,780,220,58,8); x.fillStyle='#201e1b'; x.font='700 44px sans-serif'; x.textAlign='center'; x.fillText('12가 3456',800,825); }},
+  {masks:[{x:.415,y:.33,w:.17,h:.27,face:true}], draw(x){ // 바닷가 인물
+    bg(x,'#bfe4f2','#f0dcae',800); x.fillStyle='#3a93b8'; x.fillRect(0,560,1600,240); x.fillStyle='#fff8dc'; ball(x,1300,220,80);
+    x.fillStyle='#f2b63d'; blob(x,610,690,380,500,130); x.fillStyle='#3b2a22'; ball(x,800,500,165); x.fillStyle='#f3cdb0'; ball(x,800,520,128);
+    x.fillStyle='#3b2a22'; ball(x,755,510,13); ball(x,845,510,13); x.strokeStyle='#b5503f'; x.lineWidth=9; x.lineCap='round'; x.beginPath(); x.arc(800,550,42,.3,Math.PI-.3); x.stroke(); }},
+  {masks:[], draw(x){ // 산과 한옥
+    bg(x,'#f6d3a4','#7f9c57',760); x.fillStyle='#8a9a86'; tri(x,[[0,780],[380,300],[760,780]]); x.fillStyle='#6d8270'; tri(x,[[480,780],[980,220],[1600,780]]);
+    x.fillStyle='#f4ead6'; x.fillRect(520,690,560,210); x.fillStyle='#8b4a32'; [520,690,870,1050].forEach(a=>x.fillRect(a,690,30,210)); x.fillStyle='#38383a'; tri(x,[[420,700],[560,560],[1040,560],[1180,700]]); }}
+];
+function bg(x,a,b,y){ x.fillStyle=a; x.fillRect(0,0,1600,1100); x.fillStyle=b; x.fillRect(0,y,1600,1100-y); }
+function ball(x,a,b,q){ x.beginPath(); x.arc(a,b,q,0,7); x.fill(); }
+function blob(x,a,b,w,h,q){ x.beginPath(); x.moveTo(a+q,b); x.arcTo(a+w,b,a+w,b+h,q); x.arcTo(a+w,b+h,a,b+h,q); x.arcTo(a,b+h,a,b,q); x.arcTo(a,b,a+w,b,q); x.fill(); }
+function tri(x,p){ x.beginPath(); p.forEach(q=>x.lineTo(...q)); x.fill(); }
+async function startDemo(){
+  const files = await Promise.all(SCENES.map((s,i) => new Promise(ok => { const c = document.createElement('canvas'); c.width=1600; c.height=1100; s.draw(c.getContext('2d')); c.toBlob(b => ok(new File([b], `예시_${i+1}.png`, {type:'image/png'})), 'image/png'); })));
+  await addFiles(files); demo = true;
+  items.forEach((it,i) => { it.masks = SCENES[i].masks.map(m => ({...m})); it.thumb = makeThumb(it); });
+  refreshAll(); toast('예시예요. 번호판과 얼굴을 가려 뒀으니 메뉴를 눌러 보세요');
+}
 async function addFiles(fileList){
   const files = [...fileList].filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|heic|heif|avif|bmp)$/i.test(f.name));
   if (!files.length) return;
+  if (demo){ items.length = 0; selId = null; demo = false; }
   showOverlay(`사진 불러오는 중… (0/${files.length})`, 0);
   let fail = 0;
   for (let i=0;i<files.length;i++){
@@ -644,6 +684,7 @@ async function findFaces(it){
     return {...turnRect({x:x0, y:y0, w:x1-x0, h:y1-y0}, 360-it.rot), face:true}; });
 }
 async function runFaces(list){
+  if (demo) return toast('예시는 그림이라 얼굴을 찾지 못해요. 내 사진으로 해 보세요');
   if (!list.length) return toast('얼굴 찾기를 이미 마친 사진들이에요');
   showOverlay('얼굴 찾기를 준비하는 중… (처음 한 번만 조금 걸려요)', .05);
   let n = 0, i = 0;
@@ -761,7 +802,7 @@ function renderStrip(){
     st.appendChild(d);
   });
   if (items.length){
-    const add = document.createElement('button'); add.className='add-tile'; add.textContent='+'; add.title='사진 추가';
+    const add = document.createElement('button'); add.className='add-tile'+(demo?' mine':''); add.textContent=demo?'내 사진 넣기':'+'; add.title=demo?'예시를 지우고 내 사진으로 시작하기':'사진 추가';
     add.onclick = () => $('#file').click(); st.appendChild(add);
   }
 }
@@ -920,6 +961,7 @@ function showTab(t){
 }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.t));
 showTab('crop');
+$('#btnDemo').onclick = startDemo;
 $('#unov').onclick = () => act('unov');
 empty.addEventListener('click', e => { if (!e.target.closest('button')) $('#file').click(); });
 $('#maskMode').onclick = () => setMaskMode(!maskOn);
