@@ -91,7 +91,8 @@ body.mask #preview{cursor:crosshair}
 .drag-tip{bottom:14px;opacity:0;transition:opacity .2s}
 .drag-tip.show{opacity:1}
 .mask-tip{top:10px;display:none;z-index:1}
-body.mask .mask-tip{display:block}
+body.mask .mask-tip{display:block;animation:tip 3.5s forwards}
+@keyframes tip{0%,85%{opacity:1}100%{opacity:0;visibility:hidden}}
 
 /* 첫 화면: 사진 넣는 칸 하나만 크게 */
 body:not(.has) .stage{padding:16px;align-items:stretch}
@@ -259,7 +260,7 @@ body:not(.has) .stage-wrap{grid-template-rows:minmax(0,1fr)}
         <div class="empty" id="empty">
           <svg viewBox="0 0 300 150" aria-hidden="true"><defs><g id="pr"><rect width="96" height="112" fill="#fff" stroke="#201e1b" stroke-width="2"/></g></defs>
             <g transform="rotate(-7 60 80)"><use href="#pr" x="14" y="24"/><path d="M22 32h80v68H22z" fill="#8fc9e8"/><path d="M22 78q22-16 42-6t38-4v32H22z" fill="#2f7ea8"/><circle cx="82" cy="48" r="8" fill="#fff"/><text x="22" y="126" font-size="17" font-weight="700" fill="#201e1b">1</text></g>
-            <g transform="rotate(6 240 80)"><use href="#pr" x="190" y="24"/><path d="M198 32h80v68h-80z" fill="#f4d9bd"/><path d="M198 100V70l24-18 20 16 16-10 20 14v28z" fill="#c8674a"/><path d="M230 100V82h14v18z" fill="#fff"/><text x="198" y="126" font-size="17" font-weight="700" fill="#201e1b">3</text></g>
+            <g transform="rotate(6 240 80)"><use href="#pr" x="190" y="24"/><path d="M198 32h80v68h-80z" fill="#f4d9bd"/><path d="M198 100V70l24-18 20 16 16-10 20 14v28z" fill="#c8674a"/><path d="M230 100V82h14v18z" fill="#fff"/><text x="266" y="126" font-size="17" font-weight="700" fill="#201e1b">3</text></g>
             <use href="#pr" x="102" y="14"/><path d="M110 22h80v68h-80z" fill="#d8e6c4"/><path d="M110 90V72l28-26 20 18 12-10 20 18v18z" fill="#54804c"/><circle cx="128" cy="38" r="7" fill="#fff"/><text x="110" y="117" font-size="17" font-weight="700" fill="#201e1b">2</text></svg>
           <h3>블로그에 올릴 사진을 넣어 주세요</h3>
           <p>여러 장을 한 번에 골라도 돼요.<br>올린 순서대로 1, 2, 3 번호가 붙어요.</p>
@@ -914,6 +915,7 @@ chipGroup($('#maskChips'), MASKS, 'mask', () => { items.forEach(it => { if (it.m
 function showTab(t){
   document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t===t));
   document.querySelectorAll('aside .sec').forEach(s => s.hidden = !s.dataset.p.split(' ').includes(t));
+  $('aside').scrollTop = 0;
   if (t!=='mask' && maskOn) setMaskMode(false);
 }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.t));
