@@ -123,6 +123,13 @@ body:not(.has) .stage-wrap{grid-template-rows:minmax(0,1fr)}
 .thumb .mk{left:3px;bottom:3px;background:var(--ink);color:#fff}
 .thumb.drop-l{box-shadow:-5px 0 0 var(--ink)}
 .thumb.drop-r{box-shadow:5px 0 0 var(--ink)}
+.multi .thumb .gps,.multi .thumb .ov,.multi .thumb .mk{display:none}
+.multi .thumb.sel:not(.picked){box-shadow:0 0 0 2px #fff,0 0 0 4px #8b8881}
+.multi .thumb.picked{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--ink)}
+.multi .thumb::after{content:"";position:absolute;right:3px;bottom:3px;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.85);border:2px solid var(--ink)}
+.multi .thumb.picked::after{content:"✓";background:var(--ink);color:#fff;font-size:13px;font-weight:700;line-height:16px;text-align:center}
+.strip .pick-tile{flex:0 0 auto;align-self:stretch;border:1px solid var(--ink);background:#fff;border-radius:3px;padding:0 11px;font-size:13px;line-height:1.3;font-weight:700}
+.strip .pick-tile.on{background:var(--ink);color:#fff}
 .add-tile{flex:0 0 auto;width:72px;height:72px;border:0;background:#fff;border-radius:3px;font-size:28px}
 .strip .add-tile.mine{width:auto;padding:0 14px;font-size:14px;font-weight:700;background:var(--ink);color:#fff}
 
@@ -320,10 +327,16 @@ const SLIDERS = [['bright','밝기',-50,50],['contrast','대비',-50,50],['sat',
 const PER_KEYS = ['ratio','bright','contrast','sat','warm','sharp'];
 let scope = 'all';
 const eff = it => ({...S, ...((it && it.ov) || {})});
-function getVal(k){ const it = sel(); return (PER_KEYS.includes(k) && scope==='one' && it) ? eff(it)[k] : S[k]; }
+/* 여러 장 선택: picked에 든 사진이 '선택한 사진'이 됨 */
+let multi = false, lastDel = null, delT;
+const picked = new Set();
+const targets = () => { const a = multi ? items.filter(i => picked.has(i.id)) : []; return a.length ? a : [sel()].filter(Boolean); };
+const lead = () => { const t = targets(), it = sel(); return t.includes(it) ? it : t[0]; };
+function setMulti(v){ multi = v; picked.clear(); if (v && selId) picked.add(selId); scope = v ? 'one' : 'all'; if (v) setMaskMode(false); refreshAll(); if (v) toast('사진을 눌러서 여러 장을 골라 주세요'); }
+function getVal(k){ const it = lead(); return (PER_KEYS.includes(k) && scope==='one' && it) ? eff(it)[k] : S[k]; }
 function setVal(k, v){
-  const it = sel();
-  if (PER_KEYS.includes(k) && scope==='one' && it){ it.ov = {...(it.ov||{}), [k]:v}; }
+  const list = targets();
+  if (PER_KEYS.includes(k) && scope==='one' && list.length) list.forEach(it => { it.ov = {...(it.ov||{}), [k]:v}; });
   else S[k] = v;
 }
 function chipGroup(el, list, key, onPick){
@@ -412,7 +425,7 @@ async function startDemo(){
 async function addFiles(fileList){
   const files = [...fileList].filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|heic|heif|avif|bmp)$/i.test(f.name));
   if (!files.length) return;
-  if (demo){ items.length = 0; selId = null; demo = false; }
+  lastDel = null; if (demo){ items.length = 0; selId = null; demo = false; multi = false; picked.clear(); scope = 'all'; }
   showOverlay(`사진 불러오는 중… (0/${files.length})`, 0);
   let fail = 0;
   for (let i=0;i<files.length;i++){
@@ -728,18 +741,21 @@ function syncSidebar(){
   syncSliders();
   document.body.classList.toggle('scope-one', scope==='one');
   document.querySelectorAll('#scopeSeg button').forEach(b => b.classList.toggle('on', b.dataset.s===scope));
-  const it = sel();
+  const it = sel(), tn = targets().length;
+  $('#scopeSeg [data-s=one]').textContent = multi ? `선택한 ${tn}장만` : '선택한 사진만';
+  $('#faceOne').textContent = multi ? `선택한 ${tn}장` : '이 사진만';
   $('#scopeHint').textContent = scope==='all'
     ? '비율과 보정이 모든 사진에 똑같이 적용돼요. (따로 설정한 사진은 그 값 유지)'
+    : multi ? `지금 바꾸는 비율·보정은 선택한 ${tn}장에만 적용돼요.`
     : (it ? `지금 바꾸는 비율·보정은 ${(parseInt(S.start)||0)+items.indexOf(it)}번 사진에만 적용돼요.` : '사진을 먼저 올려주세요.');
 }
 function onRatioPick(){
   const it = sel();
-  if (scope==='one' && it){ it.fx=.5; it.fy=.5; }
+  if (scope==='one' && it) targets().forEach(i => { i.fx=.5; i.fy=.5; });
   else items.forEach(i => { if (!(i.ov && 'ratio' in i.ov)) { i.fx=.5; i.fy=.5; } });
   renderStrip();
 }
-function refreshAll(){ document.body.classList.toggle('has', items.length>0); syncSidebar(); syncMask(); renderStrip(); renderToolbar(); updateNameHint(); $('#btnZip').disabled = !items.length; schedule(); }
+function refreshAll(){ if (multi && !items.length){ multi = false; picked.clear(); scope = 'all'; } document.body.classList.toggle('has', items.length>0); syncSidebar(); syncMask(); renderStrip(); renderToolbar(); updateNameHint(); $('#btnZip').disabled = !items.length; schedule(); }
 const TOOLS = [
   ['left','앞으로','M19 12H5M11 6l-6 6 6 6'],['right','뒤로','M5 12h14M13 6l6 6-6 6'],
   ['rot','회전','M20 12a8 8 0 1 1-2.5-5.8M20 3v5h-5'],['mask','가리기','M4 4h16v16H4zM4 12h16M12 4v16M4 4l8 8M12 12l8 8'],
@@ -763,8 +779,8 @@ function renderToolbar(){
     meta = `원본 메타데이터: ${parts.join(' · ') || '<b>EXIF 있음</b>'} → 저장 시 모두 삭제`;
   } else meta = '저장할 때 메타데이터는 포함되지 않아요';
   tb.innerHTML = `
-    <div class="tools">${TOOLS.map(([a,l,d]) => { const on = a==='mask' && maskOn, off = (a==='left' && idx===0) || (a==='right' && idx===items.length-1);
-      return `<button data-a="${a}"${on?' class="on"':''}${a==='mask'?` aria-pressed="${maskOn}"`:''}${off?' disabled':''} title="${TIPS[a]||l}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${on?'끝내기':l}</button>`; }).join('')}</div>
+    <div class="tools">${TOOLS.map(([a,l,d]) => { const on = a==='mask' && maskOn, off = (multi && (a==='left' || a==='right')) || (a==='left' && idx===0) || (a==='right' && idx===items.length-1);
+      return `<button data-a="${a}"${on?' class="on"':''}${a==='mask'?` aria-pressed="${maskOn}"`:''}${off?' disabled':''} title="${TIPS[a]||l}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${on?'끝내기':a==='save' && multi?targets().length+'장 저장':l}</button>`; }).join('')}</div>
     <div class="info"><div id="sizeInfo"></div><div class="meta">${meta}</div></div>`;
   $('#unov').hidden = !ovShown;
   tb.querySelectorAll('[data-a]').forEach(b => b.onclick = () => act(b.dataset.a));
@@ -775,21 +791,35 @@ function act(a){
   if (a==='left' && i>0){ [items[i-1],items[i]] = [items[i],items[i-1]]; }
   if (a==='right' && i<items.length-1){ [items[i+1],items[i]] = [items[i],items[i+1]]; }
   if (a==='mask'){ showTab('mask'); setMaskMode(!maskOn); return; }
-  if (a==='rot'){ it.rot = (it.rot+90)%360; it.fx=.5; it.fy=.5; it.thumb = makeThumb(it); }
-  if (a==='center'){ it.fx=.5; it.fy=.5; it.thumb = makeThumb(it); }
-  if (a==='del'){ items.splice(i,1); selId = items[Math.min(i, items.length-1)]?.id ?? null; }
-  if (a==='unov'){ it.ov = {}; it.fx=.5; it.fy=.5; }
-  if (a==='save'){ saveOne(it); return; }
+  const list = targets();
+  if (a==='rot') list.forEach(it => { it.rot = (it.rot+90)%360; it.fx=.5; it.fy=.5; it.thumb = makeThumb(it); });
+  if (a==='center') list.forEach(it => { it.fx=.5; it.fy=.5; it.thumb = makeThumb(it); });
+  if (a==='del'){
+    lastDel = {items:[...items], selId}; clearTimeout(delT); delT = setTimeout(() => { lastDel = null; renderStrip(); }, 10000);
+    const gone = new Set(list); let rest = items.filter(x => !gone.has(x));
+    if (gone.has(it)) selId = (items.slice(i).find(x => !gone.has(x)) || rest[rest.length-1])?.id ?? null;
+    items.length = 0; items.push(...rest); picked.clear(); if (multi && selId) picked.add(selId);
+    toast(`${list.length}장을 뺐어요. 10초 안에 되돌릴 수 있어요`);
+  }
+  if (a==='unov') list.forEach(it => { it.ov = {}; it.fx=.5; it.fy=.5; });
+  if (a==='save'){ list.length>1 ? saveAll(list) : saveOne(list[0]); return; }
   refreshAll();
 }
+function undoDel(){ if (!lastDel) return; items.length = 0; items.push(...lastDel.items); selId = lastDel.selId; lastDel = null; clearTimeout(delT); refreshAll(); }
 function renderStrip(){
-  const st = $('#strip'); st.innerHTML = '';
+  const st = $('#strip'), keep = st.scrollLeft, foc = [...st.children].indexOf(document.activeElement); st.innerHTML = '';
+  document.body.classList.toggle('multi', multi);
+  if (items.length>1 || multi){
+    const m = document.createElement('button'); m.className = 'pick-tile'+(multi?' on':''); m.innerHTML = multi ? '선택<br>끝내기' : '여러 장<br>선택'; m.setAttribute('aria-pressed', multi);
+    m.onclick = () => setMulti(!multi); st.appendChild(m);
+  }
   const base = parseInt(S.start)||0;
   items.forEach((it, i) => {
     const d = document.createElement('div');
-    d.className = 'thumb' + (it.id===selId ? ' sel' : ''); d.draggable = true; d.title = it.name;
+    d.className = 'thumb' + (it.id===selId ? ' sel' : '') + (multi && picked.has(it.id) ? ' picked' : ''); d.tabIndex = 0; d.setAttribute('role','button'); d.setAttribute('aria-label', `${base+i}번 사진`); d.setAttribute('aria-pressed', multi ? picked.has(it.id) : it.id===selId); d.draggable = true; d.title = it.name;
     d.innerHTML = `<img src="${it.thumb}" alt=""><span class="num">${base+i}</span>${it.exif && it.exif.gps ? '<span class="gps">GPS</span>' : ''}${it.ov && Object.keys(it.ov).length ? '<span class="ov">개별</span>' : ''}${it.masks.length ? `<span class="mk">가림 ${it.masks.length}</span>` : ''}`;
-    d.onclick = () => { selId = it.id; refreshAll(); };
+    d.onclick = () => { if (multi){ if (picked.has(it.id)){ if (picked.size>1) picked.delete(it.id); else toast('한 장은 골라 둬야 해요'); } else picked.add(it.id); } selId = it.id; refreshAll(); };
+    d.onkeydown = e => { if (e.key==='Enter' || e.key===' '){ e.preventDefault(); d.click(); } };
     d.ondragstart = e => { e.dataTransfer.setData('text/x-idx', String(i)); e.dataTransfer.effectAllowed='move'; };
     d.ondragover = e => { if (!e.dataTransfer.types.includes('text/x-idx')) return; e.preventDefault();
       const r = d.getBoundingClientRect(); const left = e.clientX < r.left + r.width/2;
@@ -805,6 +835,10 @@ function renderStrip(){
     const add = document.createElement('button'); add.className='add-tile'+(demo?' mine':''); add.textContent=demo?'내 사진 넣기':'+'; add.title=demo?'예시를 지우고 내 사진으로 시작하기':'사진 추가';
     add.onclick = () => $('#file').click(); st.appendChild(add);
   }
+  if (lastDel && items.length){
+    const u = document.createElement('button'); u.className = 'pick-tile'; u.innerHTML = '삭제<br>되돌리기'; u.onclick = undoDel; st.prepend(u);
+  }
+  st.scrollLeft = keep; if (foc>=0) st.children[foc]?.focus({preventScroll:true});
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -868,14 +902,14 @@ async function saveOne(it){
     await saveFile(`${n}.${ext}`, blob);
   } catch(e){ hideOverlay(); toast('저장 중 문제가 생겼어요'); }
 }
-async function saveAll(){
-  if (!items.length) return;
+async function saveAll(list = items){
+  if (!list.length) return;
   const files = []; const base = parseInt(S.start)||0;
   try {
-    for (let i=0;i<items.length;i++){
-      showOverlay(`사진 만드는 중… (${i+1}/${items.length})`, i/items.length);
-      const {blob, ext} = await exportItem(items[i]);
-      files.push({name:`${base+i}.${ext}`, data:new Uint8Array(await blob.arrayBuffer())});
+    for (let i=0;i<list.length;i++){
+      showOverlay(`사진 만드는 중… (${i+1}/${list.length})`, i/list.length);
+      const {blob, ext} = await exportItem(list[i]);
+      files.push({name:`${base+items.indexOf(list[i])}.${ext}`, data:new Uint8Array(await blob.arrayBuffer())});
     }
     showOverlay('ZIP으로 묶는 중…', 1);
     const zip = makeZip(files);
@@ -939,7 +973,7 @@ let toastT; function toast(t){ const el=$('#toast'); el.textContent=t; el.classL
 
 $('#btnAdd').onclick = $('#btnPick').onclick = () => $('#file').click();
 $('#file').onchange = e => { addFiles(e.target.files); e.target.value=''; };
-$('#btnZip').onclick = saveAll;
+$('#btnZip').onclick = () => saveAll();
 const stage = $('#stage'), empty = $('#empty');
 ['dragenter','dragover'].forEach(ev => document.addEventListener(ev, e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')){ e.preventDefault(); empty.classList.add('over'); } }));
 ['dragleave','drop'].forEach(ev => document.addEventListener(ev, () => empty.classList.remove('over')));
@@ -968,7 +1002,7 @@ $('#maskMode').onclick = () => setMaskMode(!maskOn);
 $('#maskUndo').onclick = () => { const it = sel(); if (it && it.mhist.length){ it.masks = it.mhist.pop(); maskDone(it); } };
 $('#maskClear').onclick = () => { const it = sel(); if (it && it.masks.length){ pushMask(it); it.masks = []; maskDone(it); } };
 $('#faceAll').onclick = () => runFaces(items.filter(it => !it.faced));
-$('#faceOne').onclick = () => { const it = sel(); if (it) runFaces([it]); };
+$('#faceOne').onclick = () => { if (sel()) runFaces(targets()); };
 bindInput('wmText','wmText',false); bindInput('wmPos','wmPos',false);
 bindInput('wmSize','wmSize',true, v=>v+'%'); bindInput('wmOpacity','wmOpacity',true, v=>v+'%');
 bindInput('wmColor','wmColor',false);
