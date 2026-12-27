@@ -395,6 +395,28 @@ let items = [];   // {id,file,name,src(canvas, preview scale),fullW,fullH,rot,fx
 let selId = null;
 let uid = 0;
 
+/* canvas.toBlob이 가끔 답을 주지 않아 저장이 멈추는 것을 막음: 기다려도 답이 없거나 실패하면 toDataURL로 만듦 */
+const heldCanvas = new Set(); // 변환 중인 캔버스를 붙잡아 둠
+let blobStuck = false;        // 한 번 멈췄으면 다음 사진부터는 기다리지 않음
+function blobOf(c, type, q){
+  heldCanvas.add(c);
+  return new Promise((ok, no) => {
+    let done = false, t;
+    const end = (f, v) => { if (done) return; done = true; clearTimeout(t); heldCanvas.delete(c); f(v); };
+    const plan2 = () => {
+      if (done) return;
+      try {
+        const [head, body] = c.toDataURL(type, q).split(',');
+        if (!body) throw new Error('이미지를 만들지 못했어요');
+        end(ok, new Blob([Uint8Array.from(atob(body), x => x.charCodeAt(0))], {type: head.slice(5).split(';')[0]}));
+      } catch(e){ end(no, e); }
+    };
+    if (blobStuck){ setTimeout(plan2); return; }
+    t = setTimeout(() => { blobStuck = true; plan2(); }, 1500 + c.width*c.height/2000); // 큰 사진은 원래 오래 걸리니 더 기다림
+    try { c.toBlob(b => b ? end(ok, b) : plan2(), type, q); } catch(e){ plan2(); }
+  });
+}
+
 /* ---------- 예시: 사진 없이 기능을 눌러 볼 수 있게 그림 3장을 만들어 넣음 ---------- */
 let demo = false;
 const SCENES = [
@@ -417,7 +439,7 @@ function ball(x,a,b,q){ x.beginPath(); x.arc(a,b,q,0,7); x.fill(); }
 function blob(x,a,b,w,h,q){ x.beginPath(); x.moveTo(a+q,b); x.arcTo(a+w,b,a+w,b+h,q); x.arcTo(a+w,b+h,a,b+h,q); x.arcTo(a,b+h,a,b,q); x.arcTo(a,b,a+w,b,q); x.fill(); }
 function tri(x,p){ x.beginPath(); p.forEach(q=>x.lineTo(...q)); x.fill(); }
 async function startDemo(){
-  const files = await Promise.all(SCENES.map((s,i) => new Promise(ok => { const c = document.createElement('canvas'); c.width=1600; c.height=1100; s.draw(c.getContext('2d')); c.toBlob(b => ok(new File([b], `예시_${i+1}.png`, {type:'image/png'})), 'image/png'); })));
+  const files = await Promise.all(SCENES.map(async (s,i) => { const c = document.createElement('canvas'); c.width=1600; c.height=1100; s.draw(c.getContext('2d')); return new File([await blobOf(c, 'image/png')], `예시_${i+1}.png`, {type:'image/png'}); }));
   await addFiles(files); demo = true;
   items.forEach((it,i) => { it.masks = SCENES[i].masks.map(m => ({...m})); it.thumb = makeThumb(it); });
   refreshAll(); toast('예시예요. 번호판과 얼굴을 가려 뒀으니 메뉴를 눌러 보세요');
@@ -889,7 +911,7 @@ async function exportItem(it){
   const r = render(src, it, eff(it), 1, 0);
   bmp.close && bmp.close();
   const type = 'image/' + S.format;
-  const blob = await new Promise(res => r.canvas.toBlob(res, type, S.format==='png' ? undefined : S.quality/100));
+  const blob = await blobOf(r.canvas, type, S.format==='png' ? undefined : S.quality/100);
   const ext = blob.type === 'image/webp' ? 'webp' : blob.type === 'image/png' ? 'png' : 'jpg';
   return {blob, ext};
 }
